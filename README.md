@@ -16,7 +16,7 @@ ResumeFit ATS is a stateless Flask web application that scores resumes against J
 | Variable         | Required | Default            | Description                          |
 | ---------------- | -------- | ------------------ | ------------------------------------ |
 | `GEMINI_API_KEY` | Yes      | —                  | Your Google AI Studio Gemini API key |
-| `GEMINI_MODEL`   | No       | `gemini-2.5-flash` | Gemini model ID used for REST calls  |
+| `GEMINI_MODEL`   | No       | `gemini-3.5-flash` | Gemini model ID used for REST calls  |
 | `PORT`           | No       | `5000`             | Port to bind locally or on Render    |
 
 ## Local Setup & Run (Python 3.11)
