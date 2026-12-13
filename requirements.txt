@@ -1,0 +1,7 @@
+Flask
+gunicorn
+requests
+pdfplumber
+python-docx
+reportlab
+python-dotenv

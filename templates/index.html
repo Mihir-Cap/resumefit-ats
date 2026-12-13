@@ -1,0 +1,1936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RESUMEFIT // ATS Scoring &amp; Tailoring Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #08080a;
+      --surface: #111114;
+      --surface-2: #17171c;
+      --surface-hover: #1c1c22;
+      --border: #27272e;
+      --border-hi: #3b3b46;
+
+      --text: #f5f5f7;
+      --text-soft: #d4d4dc;
+      --text-muted: #a1a1ad;
+
+      --yellow: #f0e442;
+      --yellow-hover: #f9ef6b;
+      --yellow-dim: rgba(240, 228, 66, 0.14);
+
+      --green: #4ade80;
+      --green-bg: rgba(34, 197, 94, 0.14);
+      --green-border: rgba(74, 222, 128, 0.38);
+
+      --red: #fca5a5;
+      --red-solid: #f87171;
+      --red-bg: rgba(248, 113, 113, 0.15);
+      --red-border: rgba(248, 113, 113, 0.42);
+
+      --amber: #fcd34d;
+      --amber-bg: rgba(245, 158, 11, 0.15);
+      --amber-border: rgba(252, 211, 77, 0.4);
+
+      --blue: #93c5fd;
+      --blue-bg: rgba(96, 165, 250, 0.15);
+      --blue-border: rgba(147, 197, 253, 0.4);
+
+      --sidebar-w: 268px;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ---------------- Shell Layout ---------------- */
+    .app-shell {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) 1fr;
+      min-height: 100vh;
+    }
+
+    /* ---------------- Left Sidebar ---------------- */
+    .sidebar {
+      background: #0c0c0f;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 1.35rem 1rem;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .brand-block {
+      padding: 0.25rem 0.55rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1rem;
+    }
+    .brand-logo {
+      font-family: "Chakra Petch", sans-serif;
+      font-weight: 700;
+      font-size: 1.75rem;
+      letter-spacing: 0.07em;
+      color: var(--text);
+      line-height: 1.1;
+      text-transform: uppercase;
+    }
+    .brand-logo span {
+      color: var(--yellow);
+    }
+    .brand-sub {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 0.35rem;
+    }
+
+    .nav-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .nav-label {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      padding: 0.9rem 0.65rem 0.4rem;
+    }
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 0.85rem;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-soft);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+    .nav-btn svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+    .nav-btn:hover {
+      background: #17171c;
+      color: #ffffff;
+    }
+    .nav-btn[aria-selected="true"] {
+      background: #1b1b22;
+      border-color: #343440;
+      color: #ffffff;
+    }
+    .nav-btn[aria-selected="true"] svg {
+      color: var(--yellow);
+      opacity: 1;
+    }
+    .nav-pill {
+      margin-left: auto;
+      font-size: 0.74rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: 5px;
+      background: #23232c;
+      color: var(--text-soft);
+      border: 1px solid #353542;
+    }
+
+    .sidebar-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 1.1rem 0.4rem;
+    }
+
+    .sidebar-meta {
+      padding: 0.8rem 0.85rem;
+      border-radius: 9px;
+      background: #131318;
+      border: 1px solid var(--border);
+      font-family: "Inter", sans-serif;
+      font-size: 0.84rem;
+      color: var(--text-soft);
+      line-height: 1.55;
+    }
+    .sidebar-meta strong {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      color: var(--yellow);
+      display: block;
+      margin-bottom: 0.35rem;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 1rem 0.5rem 0;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      color: var(--text-soft);
+    }
+
+    /* ---------------- Right Content Area ---------------- */
+    .content-col {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      min-height: 56px;
+      padding: 0.75rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      background: #0c0c0f;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .status-strip {
+      display: flex;
+      align-items: center;
+      gap: 1.35rem;
+      flex-wrap: wrap;
+    }
+    .status-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-soft);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dot-yellow { background: var(--yellow); box-shadow: 0 0 8px rgba(240, 228, 66, 0.55); }
+    .dot-green { background: var(--green); box-shadow: 0 0 8px rgba(74, 222, 128, 0.55); }
+
+    .kbd-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.8rem;
+      color: var(--text-soft);
+      text-transform: uppercase;
+    }
+    kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      padding: 0.14rem 0.48rem;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text);
+      background: #1d1d24;
+      border: 1px solid #3c3c48;
+      border-bottom-width: 2px;
+      border-radius: 5px;
+    }
+
+    main {
+      padding: 1.35rem 1.5rem 3.5rem;
+      max-width: 1420px;
+      width: 100%;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ---------------- Bento Cards & Headers ---------------- */
+    .bento-grid-hero {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .bento-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .bento-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .bento-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem;
+      position: relative;
+      transition: border-color 0.18s ease;
+    }
+    .bento-card:hover {
+      border-color: var(--border-hi);
+    }
+    .bento-card.mb {
+      margin-bottom: 1rem;
+    }
+
+    .tile-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.95rem;
+      flex-wrap: wrap;
+    }
+    .micro-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.48rem;
+      padding: 0.36rem 0.75rem;
+      border-radius: 7px;
+      background: #1a1a20;
+      border: 1px solid #32323d;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+    .micro-tag svg {
+      width: 14px;
+      height: 14px;
+      color: var(--yellow);
+    }
+    .tile-meta {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    /* ---------------- Hero Bento Left ---------------- */
+    .hero-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 240px;
+      background: radial-gradient(circle at 0% 0%, rgba(240, 228, 66, 0.07), transparent 55%), var(--surface);
+    }
+    .featured-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      width: fit-content;
+      padding: 0.5rem 0.85rem;
+      border-radius: 9px;
+      background: #191920;
+      border: 1px solid #32323e;
+      margin-bottom: 1.2rem;
+    }
+    .featured-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--text);
+      color: #09090b;
+      font-family: "Chakra Petch", sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      display: grid;
+      place-items: center;
+    }
+    .featured-text small {
+      display: block;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      line-height: 1.15;
+    }
+    .featured-text strong {
+      font-size: 0.98rem;
+      color: var(--text);
+      font-weight: 700;
+    }
+    .featured-metric {
+      margin-left: 0.4rem;
+      padding-left: 0.75rem;
+      border-left: 1px solid #343440;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--yellow);
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .hero-headline {
+      margin: 0;
+      font-family: "Chakra Petch", sans-serif;
+      font-size: clamp(1.85rem, 2.7vw, 2.55rem);
+      font-weight: 700;
+      line-height: 1.18;
+      color: var(--yellow);
+      letter-spacing: -0.01em;
+    }
+    .hero-subline {
+      margin: 0.85rem 0 0;
+      font-size: 1rem;
+      color: var(--text-soft);
+      max-width: 60ch;
+      line-height: 1.55;
+    }
+
+    /* ---------------- Hero Bento Right (Telemetry / Live Score) ---------------- */
+    .hero-right {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 240px;
+      overflow: hidden;
+      background:
+        linear-gradient(135deg, rgba(240, 228, 66, 0.06) 0%, rgba(17, 17, 20, 0) 48%),
+        radial-gradient(circle at 85% 25%, rgba(147, 197, 253, 0.09), transparent 52%),
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.022) 0px, rgba(255,255,255,0.022) 1px, transparent 1px, transparent 26px),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.022) 0px, rgba(255,255,255,0.022) 1px, transparent 1px, transparent 26px),
+        var(--surface);
+    }
+
+    .idle-radar {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      flex: 1;
+      gap: 1rem;
+    }
+    .weight-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+    }
+    .weight-box {
+      background: rgba(15, 15, 19, 0.92);
+      border: 1px solid #2e2e38;
+      border-radius: 9px;
+      padding: 0.85rem 0.65rem;
+      text-align: center;
+    }
+    .weight-pct {
+      font-family: "Chakra Petch", "JetBrains Mono", monospace;
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: var(--yellow);
+      line-height: 1.05;
+      letter-spacing: 0.02em;
+    }
+    .weight-name {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--text-soft);
+      margin-top: 0.4rem;
+    }
+    .idle-caption {
+      font-size: 0.9rem;
+      color: var(--text-soft);
+      text-align: center;
+    }
+
+    /* Live Score inside Hero Right */
+    .score-live {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      flex: 1;
+      justify-content: center;
+    }
+    .score-top-row {
+      display: flex;
+      align-items: center;
+      gap: 1.15rem;
+    }
+    .ring-wrap {
+      position: relative;
+      width: 108px;
+      height: 108px;
+      flex-shrink: 0;
+    }
+    .ring-svg {
+      width: 108px;
+      height: 108px;
+      transform: rotate(-90deg);
+    }
+    .ring-track {
+      fill: none;
+      stroke: #24242d;
+      stroke-width: 8;
+    }
+    .ring-progress {
+      fill: none;
+      stroke: var(--yellow);
+      stroke-width: 8;
+      stroke-linecap: round;
+      stroke-dasharray: 263.89;
+      stroke-dashoffset: 263.89;
+      transition: stroke-dashoffset 0.65s ease, stroke 0.3s ease;
+    }
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .score-num {
+      font-family: "Chakra Petch", "JetBrains Mono", monospace;
+      font-size: 2.25rem;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--yellow);
+    }
+    .score-den {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+    }
+
+    .band-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.3rem 0.75rem;
+      border-radius: 7px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border: 1px solid transparent;
+    }
+    .band-high { background: var(--green-bg); color: var(--green); border-color: var(--green-border); }
+    .band-moderate { background: var(--blue-bg); color: var(--blue); border-color: var(--blue-border); }
+    .band-lowmod { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-border); }
+    .band-low { background: var(--red-bg); color: var(--red); border-color: var(--red-border); }
+
+    .mini-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 132px 1fr 48px;
+      align-items: center;
+      gap: 0.65rem;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.82rem;
+    }
+    .bar-name { color: var(--text-soft); font-weight: 600; }
+    .bar-val { text-align: right; color: var(--text); font-weight: 700; }
+    .bar-track {
+      height: 9px;
+      background: #1d1d24;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #2d2d37;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.55s ease;
+    }
+    .bar-kw { background: var(--yellow); }
+    .bar-fmt { background: var(--green); }
+    .bar-fit { background: var(--blue); }
+
+    /* ---------------- Inputs & Dropzone ---------------- */
+    textarea, input[type="text"] {
+      width: 100%;
+      padding: 0.95rem 1.05rem;
+      border: 1px solid #2e2e38;
+      border-radius: 9px;
+      background: #0a0a0d;
+      color: var(--text);
+      font-family: "Inter", sans-serif;
+      font-size: 0.98rem;
+      line-height: 1.6;
+      resize: vertical;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    textarea::placeholder, input[type="text"]::placeholder {
+      color: #8c8c9a;
+    }
+    textarea:focus, input[type="text"]:focus {
+      outline: none;
+      border-color: var(--yellow);
+      box-shadow: 0 0 0 2px rgba(240, 228, 66, 0.18);
+    }
+    button:focus-visible, .dropzone:focus-visible {
+      outline: 2px solid var(--yellow);
+      outline-offset: 2px;
+    }
+
+    .dropzone {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.8rem 1rem;
+      margin-bottom: 0.75rem;
+      border: 1.5px dashed #3e3e4c;
+      border-radius: 9px;
+      background: #0c0c10;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      flex-wrap: wrap;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--yellow);
+      background: rgba(240, 228, 66, 0.06);
+    }
+    .dropzone-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .dropzone-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: #1a1a22;
+      border: 1px solid #32323f;
+      display: grid;
+      place-items: center;
+      color: var(--yellow);
+      flex-shrink: 0;
+    }
+    .dropzone-title {
+      display: block;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .dropzone-sub {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 0.1rem;
+    }
+    .sr-only-file {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ---------------- Command / Action Bar & Buttons ---------------- */
+    .command-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 1.35rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    .command-note {
+      font-size: 0.92rem;
+      color: var(--text-soft);
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      padding: 0.78rem 1.35rem;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--yellow);
+      color: #09090b;
+      box-shadow: 0 0 22px rgba(240, 228, 66, 0.18);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--yellow-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 0 26px rgba(240, 228, 66, 0.3);
+    }
+    .btn-primary kbd {
+      background: rgba(0, 0, 0, 0.14);
+      border-color: rgba(0, 0, 0, 0.28);
+      color: #09090b;
+      font-size: 0.74rem;
+    }
+    .btn-secondary {
+      background: #1a1a22;
+      color: var(--text);
+      border-color: #383846;
+    }
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--yellow);
+      color: var(--yellow);
+      background: #20202a;
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-soft);
+      border-color: #353542;
+      padding: 0.42rem 0.75rem;
+      font-size: 0.78rem;
+    }
+    .btn-ghost:hover:not(:disabled) {
+      border-color: var(--red-border);
+      color: var(--red);
+    }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* ---------------- Alerts ---------------- */
+    .alert {
+      display: none;
+      padding: 0.95rem 1.15rem;
+      border-radius: 9px;
+      margin-bottom: 1rem;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .alert.show { display: block; }
+    .alert-error {
+      background: var(--red-bg);
+      color: #fecaca;
+      border: 1px solid var(--red-border);
+    }
+
+    /* ---------------- Chips & Lists ---------------- */
+    .verdict-text {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.65;
+      color: var(--text);
+      border-left: 3px solid var(--yellow);
+      padding-left: 1rem;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .chip {
+      padding: 0.34rem 0.75rem;
+      border-radius: 7px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.84rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .chip-green { background: var(--green-bg); color: #bbf7d0; border-color: var(--green-border); }
+    .chip-red { background: var(--red-bg); color: #fecaca; border-color: var(--red-border); }
+    .chip-amber { background: var(--amber-bg); color: #fde68a; border-color: var(--amber-border); }
+
+    ul.data-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+    ul.data-list li {
+      padding: 0.78rem 0.95rem;
+      border-radius: 8px;
+      background: #0c0c10;
+      border: 1px solid #24242d;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--text-soft);
+    }
+    ul.data-list li strong {
+      color: var(--text);
+    }
+    .sec-tag {
+      display: inline-block;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--yellow);
+      background: var(--yellow-dim);
+      border: 1px solid rgba(240, 228, 66, 0.34);
+      padding: 0.12rem 0.5rem;
+      border-radius: 5px;
+      margin-right: 0.5rem;
+    }
+
+    .sub-heading {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.55rem;
+    }
+
+    .confirm-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .confirm-item:hover {
+      border-color: var(--yellow) !important;
+      background: #14141a !important;
+      color: var(--text) !important;
+    }
+    .confirm-plus {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--yellow);
+      flex-shrink: 0;
+    }
+
+    /* ---------------- Tailored Resume Output ---------------- */
+    .score-compare-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1.15rem;
+      padding: 1rem 1.15rem;
+      background: #0c0c10;
+      border: 1px solid #2b2b35;
+      border-radius: 9px;
+      margin-bottom: 1.1rem;
+    }
+    .cmp-group {
+      display: flex;
+      align-items: center;
+      gap: 1.15rem;
+      flex-wrap: wrap;
+    }
+    .cmp-val {
+      font-family: "Chakra Petch", "JetBrains Mono", monospace;
+      font-size: 1.75rem;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--text);
+    }
+    .cmp-val.new { color: var(--yellow); }
+    .cmp-sub {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .delta-chip {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 0.28rem 0.7rem;
+      border-radius: 7px;
+      background: var(--green-bg);
+      color: #bbf7d0;
+      border: 1px solid var(--green-border);
+    }
+    .delta-chip.flat {
+      background: #1b1b22;
+      color: var(--text-soft);
+      border-color: #343440;
+    }
+
+    .preview-box {
+      background: #0a0a0d;
+      border: 1px solid #2f2f3a;
+      border-radius: 9px;
+      padding: 1.5rem 1.7rem;
+      white-space: pre-wrap;
+      font-family: "Inter", sans-serif;
+      font-size: 0.98rem;
+      line-height: 1.65;
+      color: #f4f4f6;
+      max-height: 560px;
+      overflow-y: auto;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .preview-box.paper-mode {
+      background: #faf9f5;
+      color: #18181b;
+      border-color: #d4d4d8;
+      font-family: "Calibri", "Inter", sans-serif;
+      font-size: 1.02rem;
+    }
+
+    /* ---------------- Multi-JD Cards ---------------- */
+    .rank-num {
+      font-family: "Chakra Petch", "JetBrains Mono", monospace;
+      font-size: 1.25rem;
+      font-weight: 700;
+      padding: 0.16rem 0.65rem;
+      border-radius: 7px;
+      background: #1f1f27;
+      border: 1px solid #353542;
+      color: var(--text);
+    }
+    .rank-num.first {
+      background: var(--yellow);
+      border-color: var(--yellow);
+      color: #09090b;
+    }
+
+    /* ---------------- Utilities & Responsive ---------------- */
+    .hidden { display: none !important; }
+    .spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(9, 9, 11, 0.25);
+      border-top-color: #09090b;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    .btn-secondary .spinner {
+      border-color: rgba(255, 255, 255, 0.25);
+      border-top-color: var(--yellow);
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 1024px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar {
+        position: static;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 1rem;
+      }
+      .brand-block {
+        padding: 0 0 0.8rem;
+        margin-bottom: 0.8rem;
+      }
+      .nav-group {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+      .nav-btn { width: auto; flex: 1; min-width: 150px; }
+      .sidebar-divider, .sidebar-meta, .sidebar-footer, .nav-label { display: none; }
+      .bento-grid-hero, .bento-grid-2, .bento-grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== LEFT SIDEBAR ==================== -->
+    <aside class="sidebar" aria-label="Primary navigation">
+      <div class="brand-block">
+        <div class="brand-logo">RESUME<span>FIT</span></div>
+        <div class="brand-sub">ATS Scoring &amp; Tailoring Engine</div>
+      </div>
+
+      <div class="nav-group" role="tablist" aria-label="Workspace modes">
+        <button class="nav-btn" role="tab" aria-selected="true" data-tab="tab-single">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span>Analyzer</span>
+          <span class="nav-pill">1</span>
+        </button>
+
+        <button class="nav-btn" role="tab" aria-selected="false" data-tab="tab-compare">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Multi-JD</span>
+          <span class="nav-pill">2</span>
+        </button>
+
+        <button class="nav-btn" role="tab" aria-selected="false" data-tab="tab-cover">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>Cover Letter</span>
+          <span class="nav-pill">3</span>
+        </button>
+      </div>
+
+      <div class="sidebar-divider"></div>
+
+      <div class="nav-label">Scoring Formula</div>
+      <div class="sidebar-meta">
+        <strong>Hybrid ATS Model</strong>
+        45% Keyword Match (Code)<br />
+        20% Format Audit (Code)<br />
+        35% Role Fit (Gemini AI)
+      </div>
+
+      <div class="nav-label">Privacy Notice</div>
+      <div class="sidebar-meta">
+        <strong>Stateless Pipeline</strong>
+        Processed in memory only. Resume text is sent to Gemini API solely for your analysis and never stored.
+      </div>
+
+      <div class="sidebar-footer">
+        <span>RUN SHORTCUT</span>
+        <span><kbd>CTRL</kbd> + <kbd>↵</kbd></span>
+      </div>
+    </aside>
+
+    <!-- ==================== RIGHT CONTENT ==================== -->
+    <div class="content-col">
+      <header class="topbar">
+        <div class="status-strip">
+          <span class="status-item"><span class="dot dot-yellow"></span>Zero Invention Rule</span>
+          <span class="status-item"><span class="dot dot-green"></span>Deterministic Keyword Engine</span>
+          <span class="status-item"><span class="dot dot-green"></span>In-Memory Only</span>
+        </div>
+        <div class="kbd-hint">
+          <span>RUN ACTIVE MODE</span>
+          <kbd>CTRL</kbd>
+          <span>+</span>
+          <kbd>↵</kbd>
+        </div>
+      </header>
+
+      <main>
+        <div id="global-error" class="alert alert-error" role="alert"></div>
+
+        <!-- ==================== TAB 1: ANALYZE & TAILOR ==================== -->
+        <section id="tab-single" class="tab-panel active">
+          <!-- Hero Bento Row -->
+          <div class="bento-grid-hero">
+            <div class="bento-card hero-left">
+              <div class="featured-badge">
+                <div class="featured-icon">R</div>
+                <div class="featured-text">
+                  <small>POWERED BY</small>
+                  <strong>ResumeFit ATS</strong>
+                </div>
+                <div class="featured-metric">▲<br />100</div>
+              </div>
+              <div>
+                <h1 class="hero-headline">Score, fix &amp; tailor your resume to beat any ATS</h1>
+                <p class="hero-subline">
+                  Whole-word deterministic keyword matching, structure checks, and truthful AI rewrites exported to single-column .docx and .pdf.
+                </p>
+              </div>
+            </div>
+
+            <div class="bento-card hero-right">
+              <div class="tile-header" style="margin-bottom:0.75rem;">
+                <span class="micro-tag">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  <span id="telemetry-tag">ATS Telemetry</span>
+                </span>
+                <span id="telemetry-status" class="tile-meta">READY</span>
+              </div>
+
+              <!-- Idle state before first analysis -->
+              <div id="hero-idle" class="idle-radar">
+                <div class="weight-row">
+                  <div class="weight-box">
+                    <div class="weight-pct">45%</div>
+                    <div class="weight-name">Keywords</div>
+                  </div>
+                  <div class="weight-box">
+                    <div class="weight-pct">20%</div>
+                    <div class="weight-name">Format</div>
+                  </div>
+                  <div class="weight-box">
+                    <div class="weight-pct">35%</div>
+                    <div class="weight-name">Role Fit</div>
+                  </div>
+                </div>
+                <div class="idle-caption">Paste a JD and resume below, then run check to reveal your score.</div>
+              </div>
+
+              <!-- Live score state after analysis -->
+              <div id="hero-live" class="score-live hidden">
+                <div class="score-top-row">
+                  <div class="ring-wrap" aria-label="ATS Score">
+                    <svg class="ring-svg" viewBox="0 0 100 100">
+                      <circle class="ring-track" cx="50" cy="50" r="42"></circle>
+                      <circle id="score-ring" class="ring-progress" cx="50" cy="50" r="42"></circle>
+                    </svg>
+                    <div class="ring-center">
+                      <div id="total-score" class="score-num">0</div>
+                      <div class="score-den">/ 100</div>
+                    </div>
+                  </div>
+                  <div>
+                    <div id="score-band" class="band-pill">BAND</div>
+                    <p id="score-band-desc" style="margin:0.5rem 0 0; font-size:0.9rem; color:var(--text-soft);"></p>
+                  </div>
+                </div>
+
+                <div class="mini-bars">
+                  <div class="bar-row">
+                    <span class="bar-name">KEYWORDS (45%)</span>
+                    <div class="bar-track"><div id="bar-kw" class="bar-fill bar-kw" style="width:0%"></div></div>
+                    <span id="sub-kw" class="bar-val">0</span>
+                  </div>
+                  <div class="bar-row">
+                    <span class="bar-name">FORMAT (20%)</span>
+                    <div class="bar-track"><div id="bar-fmt" class="bar-fill bar-fmt" style="width:0%"></div></div>
+                    <span id="sub-fmt" class="bar-val">0</span>
+                  </div>
+                  <div class="bar-row">
+                    <span class="bar-name">ROLE FIT (35%)</span>
+                    <div class="bar-track"><div id="bar-fit" class="bar-fill bar-fit" style="width:0%"></div></div>
+                    <span id="sub-fit" class="bar-val">0</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Input Bento Row -->
+          <div class="bento-grid-2">
+            <div class="bento-card">
+              <div class="tile-header">
+                <label for="jd-input" class="micro-tag" style="cursor:pointer;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                  01 · Job Description
+                </label>
+                <span id="jd-count" class="tile-meta">0 / 30,000</span>
+              </div>
+              <textarea id="jd-input" rows="13" maxlength="30000" placeholder="Paste the full target job description (minimum 100 characters)..."></textarea>
+            </div>
+
+            <div class="bento-card">
+              <div class="tile-header">
+                <label for="resume-input" class="micro-tag" style="cursor:pointer;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  02 · Current Resume
+                </label>
+                <span id="resume-count" class="tile-meta">0 / 30,000</span>
+              </div>
+
+              <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload PDF, DOCX, or TXT resume">
+                <input id="resume-file" class="sr-only-file" type="file" accept=".pdf,.docx,.txt" />
+                <div class="dropzone-left">
+                  <div class="dropzone-icon" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  </div>
+                  <div>
+                    <span id="dropzone-title" class="dropzone-title">Drop PDF / DOCX / TXT or click</span>
+                    <span id="file-status" class="dropzone-sub">Max 5 MB · Text-based files only</span>
+                  </div>
+                </div>
+                <button type="button" id="clear-file-btn" class="btn btn-ghost hidden">Clear</button>
+              </div>
+
+              <textarea id="resume-input" rows="9" maxlength="30000" placeholder="Or paste your resume text here (minimum 150 characters)..."></textarea>
+            </div>
+          </div>
+
+          <!-- Primary Command Bar -->
+          <div class="command-bar">
+            <span class="command-note">Checks exact keywords, synonyms, structure rules, quantified impact, and recruiter role fit.</span>
+            <div class="btn-group">
+              <button type="button" id="analyze-btn" class="btn btn-primary">
+                <span>Check my resume</span>
+                <kbd>↵</kbd>
+              </button>
+            </div>
+          </div>
+
+          <!-- ==================== RESULTS BENTO SECTION ==================== -->
+          <div id="results-section" class="hidden">
+            <!-- Recruiter Reasoning -->
+            <div class="bento-card mb">
+              <div class="tile-header">
+                <span class="micro-tag">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                  Recruiter Verdict
+                </span>
+                <span id="format-meta" class="tile-meta"></span>
+              </div>
+              <p id="fit-reasoning" class="verdict-text"></p>
+            </div>
+
+            <!-- 3-Column Keyword Bento -->
+            <div class="bento-grid-3">
+              <div class="bento-card">
+                <div class="tile-header">
+                  <span class="micro-tag"><span class="dot dot-green"></span>Matched</span>
+                  <span id="count-matched" class="tile-meta">0</span>
+                </div>
+                <div id="kw-matched" class="chips"></div>
+              </div>
+
+              <div class="bento-card">
+                <div class="tile-header">
+                  <span class="micro-tag"><span class="dot" style="background:var(--red-solid);"></span>Missing Required</span>
+                  <span id="count-req" class="tile-meta">0</span>
+                </div>
+                <div id="kw-missing-req" class="chips"></div>
+              </div>
+
+              <div class="bento-card">
+                <div class="tile-header">
+                  <span class="micro-tag"><span class="dot dot-yellow"></span>Missing Nice-to-Have</span>
+                  <span id="count-nice" class="tile-meta">0</span>
+                </div>
+                <div id="kw-missing-nice" class="chips"></div>
+              </div>
+            </div>
+
+            <!-- Format & Real Gaps Bento -->
+            <div class="bento-grid-2">
+              <div class="bento-card">
+                <div class="tile-header">
+                  <span class="micro-tag">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                    Format &amp; Structure Audit
+                  </span>
+                </div>
+                <ul id="format-issues" class="data-list"></ul>
+              </div>
+
+              <div class="bento-card">
+                <div class="tile-header">
+                  <span class="micro-tag">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    Strengths &amp; Real Gaps
+                  </span>
+                </div>
+                <div class="sub-heading" style="color:var(--green);">Strengths</div>
+                <ul id="fit-strengths" class="data-list"></ul>
+                <div class="sub-heading" style="color:var(--red); margin-top:1.1rem;">Real Experience Gaps</div>
+                <ul id="fit-gaps" class="data-list"></ul>
+              </div>
+            </div>
+
+            <!-- Section Edits -->
+            <div class="bento-card mb">
+              <div class="tile-header">
+                <span class="micro-tag">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                  Section-Level Fixes
+                </span>
+              </div>
+              <ul id="fit-suggestions" class="data-list"></ul>
+            </div>
+
+            <!-- Extra Facts + Tailor Trigger -->
+            <div class="bento-card mb" style="border-color:#3b3b46;">
+              <div class="tile-header">
+                <label for="extra-facts" class="micro-tag" style="cursor:pointer;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  03 · Extra Facts (Truthful Additions Only)
+                </label>
+                <span id="extra-count" class="tile-meta">0 / 10,000</span>
+              </div>
+              <textarea id="extra-facts" rows="4" maxlength="10000" placeholder="Add real projects, metrics, tools, or certifications missing from your resume. Gemini weaves them into the right section without inventing anything..."></textarea>
+
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; margin-top:1.05rem; padding-top:1rem; border-top:1px solid var(--border);">
+                <span class="command-note">Outputs single-column 10.5pt Calibri .docx + .pdf, then re-scores automatically.</span>
+                <button type="button" id="tailor-btn" class="btn btn-primary">
+                  <span>Build resume for this role</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Tailored Output Bento -->
+            <div id="tailored-section" class="bento-card hidden">
+              <div class="tile-header">
+                <span class="micro-tag">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                  Tailored Output &amp; Re-Score
+                </span>
+                <button type="button" id="toggle-paper-btn" class="btn btn-ghost">Paper View</button>
+              </div>
+
+              <div class="score-compare-bar">
+                <div class="cmp-group">
+                  <div>
+                    <div class="cmp-sub">ORIGINAL</div>
+                    <div id="orig-score-cmp" class="cmp-val">0</div>
+                    <div id="orig-sub-cmp" class="cmp-sub"></div>
+                  </div>
+                  <div style="font-family:'JetBrains Mono',monospace; font-size:1.5rem; color:var(--yellow);">→</div>
+                  <div>
+                    <div class="cmp-sub">RE-SCORED</div>
+                    <div id="new-score-cmp" class="cmp-val new">0</div>
+                    <div id="new-sub-cmp" class="cmp-sub"></div>
+                  </div>
+                  <span id="score-delta" class="delta-chip hidden"></span>
+                </div>
+
+                <div class="btn-group">
+                  <button type="button" id="download-docx-btn" class="btn btn-primary">Download .docx</button>
+                  <button type="button" id="download-pdf-btn" class="btn btn-secondary">Download .pdf</button>
+                  <button type="button" id="copy-text-btn" class="btn btn-secondary">Copy plain text</button>
+                </div>
+              </div>
+
+              <div id="tailored-preview" class="preview-box" tabindex="0" aria-label="Tailored resume preview"></div>
+
+              <div class="bento-grid-2" style="margin-top:1.15rem; margin-bottom:0;">
+                <div>
+                  <div class="sub-heading" style="color:var(--yellow);">What Changed &amp; Why</div>
+                  <ul id="changes-list" class="data-list"></ul>
+                </div>
+                <div>
+                  <div class="sub-heading" style="color:var(--amber);">Needs Confirmation (Click to Add to Extra Facts)</div>
+                  <ul id="confirm-list" class="data-list"></ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 2: MULTI-JD RANKER ==================== -->
+        <section id="tab-compare" class="tab-panel">
+          <div class="bento-card mb">
+            <div class="tile-header">
+              <span class="micro-tag">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                Multi-JD Ranker (Up to 3 Roles)
+              </span>
+              <span class="tile-meta">USES RESUME FROM ANALYZER TAB</span>
+            </div>
+
+            <div class="bento-grid-3" style="margin-bottom:0;">
+              <div>
+                <input id="cmp-label-1" type="text" value="Role #1" placeholder="e.g., Equity Research Analyst" style="margin-bottom:0.6rem;" />
+                <textarea id="cmp-jd-1" rows="9" placeholder="Paste Job Description 1..."></textarea>
+              </div>
+              <div>
+                <input id="cmp-label-2" type="text" value="Role #2" placeholder="e.g., Investment Banking Analyst" style="margin-bottom:0.6rem;" />
+                <textarea id="cmp-jd-2" rows="9" placeholder="Paste Job Description 2..."></textarea>
+              </div>
+              <div>
+                <input id="cmp-label-3" type="text" value="Role #3" placeholder="e.g., Finance Consulting (Optional)" style="margin-bottom:0.6rem;" />
+                <textarea id="cmp-jd-3" rows="9" placeholder="Paste Job Description 3 (optional)..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="command-bar">
+            <span class="command-note">Scores 2–3 JDs concurrently against your resume and ranks highest to lowest.</span>
+            <button type="button" id="compare-btn" class="btn btn-primary">
+              <span>Rank Job Descriptions</span>
+              <kbd>↵</kbd>
+            </button>
+          </div>
+
+          <div id="compare-results" class="hidden"></div>
+        </section>
+
+        <!-- ==================== TAB 3: COVER LETTER ==================== -->
+        <section id="tab-cover" class="tab-panel">
+          <div class="bento-card mb">
+            <div class="tile-header">
+              <span class="micro-tag">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                Truthful Cover Letter Generator
+              </span>
+              <span class="tile-meta">250–350 WORDS · ZERO FABRICATION</span>
+            </div>
+            <p style="margin:0 0 1.1rem; font-size:0.98rem; color:var(--text-soft);">
+              Drafts a concise cover letter from your JD, Resume, and Extra Facts entered in the Analyzer tab.
+            </p>
+            <div class="btn-group">
+              <button type="button" id="cover-btn" class="btn btn-primary">
+                <span>Generate Cover Letter</span>
+                <kbd>↵</kbd>
+              </button>
+              <button type="button" id="copy-cover-btn" class="btn btn-secondary hidden">Copy Cover Letter</button>
+            </div>
+            <div id="cover-output" class="preview-box hidden" style="margin-top:1.15rem;"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    "use strict";
+
+    const state = {
+      activeTab: "tab-single",
+      analysis: null,
+      extractedResumeText: "",
+      selectedFile: null,
+      tailoredJson: null,
+      tailoredPlainText: "",
+      coverLetterText: ""
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showError(msg) {
+      const el = $("global-error");
+      el.textContent = `ERROR // ${msg}`;
+      el.classList.add("show");
+      el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function clearError() {
+      const el = $("global-error");
+      el.textContent = "";
+      el.classList.remove("show");
+    }
+
+    function setLoading(btn, isLoading, loadingText, defaultHtml) {
+      btn.disabled = isLoading;
+      if (isLoading) {
+        btn.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>${escapeHtml(loadingText)}</span>`;
+      } else {
+        btn.innerHTML = defaultHtml;
+      }
+    }
+
+    function bandClass(band) {
+      if (band === "High") return "band-high";
+      if (band === "Moderate") return "band-moderate";
+      if (band === "Low to moderate") return "band-lowmod";
+      return "band-low";
+    }
+
+    function ringColor(score) {
+      if (score >= 80) return "#4ade80";
+      if (score >= 65) return "#93c5fd";
+      if (score >= 45) return "#f0e442";
+      return "#f87171";
+    }
+
+    // Sidebar Tabs
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        clearError();
+        state.activeTab = btn.dataset.tab;
+        document.querySelectorAll(".nav-btn").forEach((b) => b.setAttribute("aria-selected", "false"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.setAttribute("aria-selected", "true");
+        $(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // Ctrl+Enter / Cmd+Enter shortcut
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        if (state.activeTab === "tab-single") $("analyze-btn").click();
+        else if (state.activeTab === "tab-compare") $("compare-btn").click();
+        else if (state.activeTab === "tab-cover") $("cover-btn").click();
+      }
+    });
+
+    // Character Counters
+    function bindCounter(textareaId, counterId, maxLen) {
+      const ta = $(textareaId);
+      const ct = $(counterId);
+      ta.addEventListener("input", () => {
+        ct.textContent = `${ta.value.length.toLocaleString()} / ${maxLen.toLocaleString()}`;
+      });
+    }
+    bindCounter("jd-input", "jd-count", 30000);
+    bindCounter("resume-input", "resume-count", 30000);
+    bindCounter("extra-facts", "extra-count", 10000);
+
+    // Drag & Drop File Upload
+    const dropzone = $("dropzone");
+    const fileInput = $("resume-file");
+    const clearFileBtn = $("clear-file-btn");
+
+    function handleSelectedFile(file) {
+      if (!file) return;
+      const ext = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
+      if (![".pdf", ".docx", ".txt"].includes(ext)) {
+        showError("Unsupported file type. Please upload PDF, DOCX, or TXT.");
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        showError("Selected file exceeds the 5 MB limit.");
+        return;
+      }
+      clearError();
+      state.selectedFile = file;
+      $("dropzone-title").textContent = file.name;
+      $("file-status").textContent = `${(file.size / 1024).toFixed(1)} KB loaded`;
+      clearFileBtn.classList.remove("hidden");
+    }
+
+    dropzone.addEventListener("click", (e) => {
+      if (e.target === clearFileBtn) return;
+      fileInput.click();
+    });
+    dropzone.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        fileInput.click();
+      }
+    });
+    fileInput.addEventListener("change", () => {
+      if (fileInput.files[0]) handleSelectedFile(fileInput.files[0]);
+    });
+    ["dragenter", "dragover"].forEach((evt) => {
+      dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
+    });
+    ["dragleave", "drop"].forEach((evt) => {
+      dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.remove("dragover"); });
+    });
+    dropzone.addEventListener("drop", (e) => {
+      const f = e.dataTransfer?.files?.[0];
+      if (f) handleSelectedFile(f);
+    });
+    clearFileBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      state.selectedFile = null;
+      fileInput.value = "";
+      $("dropzone-title").textContent = "Drop PDF / DOCX / TXT or click";
+      $("file-status").textContent = "Max 5 MB · Text-based files only";
+      clearFileBtn.classList.add("hidden");
+    });
+
+    // Paper view toggle
+    $("toggle-paper-btn").addEventListener("click", () => {
+      const box = $("tailored-preview");
+      const isPaper = box.classList.toggle("paper-mode");
+      $("toggle-paper-btn").textContent = isPaper ? "Dark View" : "Paper View";
+    });
+
+    // Render Analysis Results
+    function renderAnalysis(data) {
+      $("hero-idle").classList.add("hidden");
+      $("hero-live").classList.remove("hidden");
+      $("results-section").classList.remove("hidden");
+      $("tailored-section").classList.add("hidden");
+
+      const score = Number(data.final_score) || 0;
+      $("telemetry-tag").textContent = "LIVE ATS SCORE";
+      $("telemetry-status").textContent = `BAND: ${String(data.band || "").toUpperCase()}`;
+
+      $("total-score").textContent = score;
+      const circumference = 2 * Math.PI * 42;
+      const ring = $("score-ring");
+      const col = ringColor(score);
+      ring.style.stroke = col;
+      $("total-score").style.color = col;
+      ring.style.strokeDashoffset = circumference - (score / 100) * circumference;
+
+      const bandEl = $("score-band");
+      bandEl.textContent = `${data.band} Shortlist Odds`;
+      bandEl.className = `band-pill ${bandClass(data.band)}`;
+      $("score-band-desc").textContent = data.band_description;
+
+      $("sub-kw").textContent = `${data.subscores.keyword_match}`;
+      $("bar-kw").style.width = `${data.subscores.keyword_match}%`;
+      $("sub-fmt").textContent = `${data.subscores.format_structure}`;
+      $("bar-fmt").style.width = `${data.subscores.format_structure}%`;
+      $("sub-fit").textContent = `${data.subscores.role_fit}`;
+      $("bar-fit").style.width = `${data.subscores.role_fit}%`;
+
+      $("fit-reasoning").textContent = data.role_fit.reasoning || "";
+      $("format-meta").textContent = `${data.format.word_count} WORDS · ${data.format.quantified_lines} QUANTIFIED LINES`;
+
+      const matched = data.keywords.matched || [];
+      const missingReq = (data.keywords.missing || []).filter((m) => m.required);
+      const missingNice = (data.keywords.missing || []).filter((m) => !m.required);
+
+      $("count-matched").textContent = `${matched.length} HIT`;
+      $("count-req").textContent = `${missingReq.length} MISS`;
+      $("count-nice").textContent = `${missingNice.length} OPT`;
+
+      $("kw-matched").innerHTML = matched.length
+        ? matched.map((m) => `<span class="chip chip-green">${escapeHtml(m.keyword)}</span>`).join("")
+        : `<span class="tile-meta">None matched yet</span>`;
+
+      $("kw-missing-req").innerHTML = missingReq.length
+        ? missingReq.map((m) => `<span class="chip chip-red">${escapeHtml(m.keyword)}</span>`).join("")
+        : `<span class="chip chip-green">All required matched</span>`;
+
+      $("kw-missing-nice").innerHTML = missingNice.length
+        ? missingNice.map((m) => `<span class="chip chip-amber">${escapeHtml(m.keyword)}</span>`).join("")
+        : `<span class="chip chip-green">All nice-to-have matched</span>`;
+
+      const issues = data.format.issues || [];
+      $("format-issues").innerHTML = issues.length
+        ? issues.map((i) => `<li><strong>${escapeHtml(i.check)} (-${escapeHtml(i.points_lost)} pts):</strong> ${escapeHtml(i.fix)}</li>`).join("")
+        : `<li style="color:#bbf7d0;">All ATS format &amp; structure checks passed.</li>`;
+
+      const strengths = data.role_fit.strengths || [];
+      $("fit-strengths").innerHTML = strengths.length
+        ? strengths.map((s) => `<li>${escapeHtml(s)}</li>`).join("")
+        : `<li>No specific strengths highlighted.</li>`;
+
+      const gaps = data.role_fit.gaps || [];
+      $("fit-gaps").innerHTML = gaps.length
+        ? gaps.map((g) => `<li>${escapeHtml(g)}</li>`).join("")
+        : `<li style="color:#bbf7d0;">No major experience gaps identified.</li>`;
+
+      const suggestions = data.role_fit.suggestions || [];
+      $("fit-suggestions").innerHTML = suggestions.length
+        ? suggestions.map((s) =>
+            `<li><span class="sec-tag">${escapeHtml(s.section)}</span><strong>${escapeHtml(s.issue)}</strong> — ${escapeHtml(s.fix)}</li>`
+          ).join("")
+        : `<li>No section-level edits needed.</li>`;
+
+      $("results-section").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    // 1. Analyze
+    $("analyze-btn").addEventListener("click", async () => {
+      clearError();
+      const jdText = $("jd-input").value.trim();
+      const resumeText = $("resume-input").value.trim();
+      const file = state.selectedFile || fileInput.files[0];
+
+      if (jdText.length < 100) {
+        return showError("Paste a full job description (at least 100 characters).");
+      }
+      if (!file && resumeText.length < 150) {
+        return showError("Upload a resume file or paste at least 150 characters of resume text.");
+      }
+
+      const fd = new FormData();
+      fd.append("jd_text", jdText);
+      fd.append("resume_text", resumeText);
+      if (file) fd.append("resume_file", file);
+
+      const btn = $("analyze-btn");
+      const defaultHtml = `<span>Check my resume</span><kbd>↵</kbd>`;
+      setLoading(btn, true, "Analyzing...", defaultHtml);
+      $("telemetry-status").textContent = "RUNNING...";
+      try {
+        const resp = await fetch("/api/analyze", { method: "POST", body: fd });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || "Analysis failed.");
+
+        state.analysis = data;
+        state.extractedResumeText = data.extracted_resume_text || resumeText;
+        if (file && state.extractedResumeText && !resumeText) {
+          $("resume-input").value = state.extractedResumeText;
+          $("resume-count").textContent = `${state.extractedResumeText.length.toLocaleString()} / 30,000`;
+        }
+        renderAnalysis(data);
+      } catch (err) {
+        $("telemetry-status").textContent = "ERROR";
+        showError(err.message || "Network error while analyzing resume.");
+      } finally {
+        setLoading(btn, false, "", defaultHtml);
+      }
+    });
+
+    // 2. Tailor
+    $("tailor-btn").addEventListener("click", async () => {
+      clearError();
+      if (!state.analysis) return showError("Run 'Check my resume' first.");
+
+      const btn = $("tailor-btn");
+      const defaultHtml = `<span>Build resume for this role</span>`;
+      setLoading(btn, true, "Building...", defaultHtml);
+      try {
+        const resp = await fetch("/api/tailor", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            jd_text: $("jd-input").value.trim(),
+            resume_text: state.extractedResumeText || $("resume-input").value.trim(),
+            extra_facts: $("extra-facts").value.trim(),
+            analysis: state.analysis
+          })
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || "Tailoring failed.");
+
+        state.tailoredJson = data.resume_json;
+        state.tailoredPlainText = data.plain_text;
+
+        const oldScore = data.original_score.final_score;
+        const newScore = data.new_score.final_score;
+        const diff = newScore - oldScore;
+
+        $("orig-score-cmp").textContent = `${oldScore}/100`;
+        $("orig-sub-cmp").textContent =
+          `KW ${data.original_score.subscores.keyword_match} · FMT ${data.original_score.subscores.format_structure} · FIT ${data.original_score.subscores.role_fit}`;
+
+        $("new-score-cmp").textContent = `${newScore}/100`;
+        $("new-sub-cmp").textContent =
+          `KW ${data.new_score.subscores.keyword_match} · FMT ${data.new_score.subscores.format_structure} · FIT ${data.new_score.subscores.role_fit}`;
+
+        const deltaEl = $("score-delta");
+        deltaEl.classList.remove("hidden", "flat");
+        if (diff > 0) {
+          deltaEl.textContent = `+${diff} PTS`;
+        } else {
+          deltaEl.classList.add("flat");
+          deltaEl.textContent = diff === 0 ? "0 PTS" : `${diff} PTS`;
+        }
+
+        $("tailored-preview").textContent = data.plain_text;
+
+        $("changes-list").innerHTML = (data.changes || []).length
+          ? data.changes.map((c) => `<li>${escapeHtml(c)}</li>`).join("")
+          : `<li>Formatted into single-column ATS structure.</li>`;
+
+        const confirmItems = data.needs_confirmation || [];
+        const confirmList = $("confirm-list");
+        confirmList.innerHTML = confirmItems.length
+          ? confirmItems.map((n, i) =>
+              `<li class="confirm-item" data-idx="${i}" title="Click to add to Extra Facts"><span>${escapeHtml(n)}</span><span class="confirm-plus">+ ADD</span></li>`
+            ).join("")
+          : `<li style="color:#bbf7d0;">No unconfirmed JD requirements remaining.</li>`;
+
+        confirmList.querySelectorAll(".confirm-item").forEach((li) => {
+          li.addEventListener("click", () => {
+            const text = confirmItems[Number(li.dataset.idx)];
+            const ta = $("extra-facts");
+            const prefix = ta.value.trim() ? "\n" : "";
+            ta.value = `${ta.value}${prefix}- Confirmed experience with ${text}: `;
+            ta.dispatchEvent(new Event("input"));
+            ta.focus();
+            ta.scrollIntoView({ behavior: "smooth", block: "center" });
+          });
+        });
+
+        $("tailored-section").classList.remove("hidden");
+        $("tailored-section").scrollIntoView({ behavior: "smooth", block: "start" });
+      } catch (err) {
+        showError(err.message || "Could not generate tailored resume.");
+      } finally {
+        setLoading(btn, false, "", defaultHtml);
+      }
+    });
+
+    // 3. Export DOCX / PDF / Plain Text
+    async function downloadExport(fmt, btnId, label) {
+      clearError();
+      if (!state.tailoredJson) return showError("Generate a tailored resume first.");
+      const btn = $(btnId);
+      setLoading(btn, true, `Exporting .${fmt}...`, label);
+      try {
+        const resp = await fetch(`/api/export/${fmt}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ resume_json: state.tailoredJson })
+        });
+        if (!resp.ok) {
+          const errData = await resp.json().catch(() => ({}));
+          throw new Error(errData.error || `Failed to export .${fmt}`);
+        }
+        const blob = await resp.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `ResumeFit_Tailored.${fmt}`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      } catch (err) {
+        showError(err.message);
+      } finally {
+        setLoading(btn, false, "", label);
+      }
+    }
+
+    $("download-docx-btn").addEventListener("click", () => downloadExport("docx", "download-docx-btn", "Download .docx"));
+    $("download-pdf-btn").addEventListener("click", () => downloadExport("pdf", "download-pdf-btn", "Download .pdf"));
+
+    $("copy-text-btn").addEventListener("click", async () => {
+      if (!state.tailoredPlainText) return;
+      try {
+        await navigator.clipboard.writeText(state.tailoredPlainText);
+        const btn = $("copy-text-btn");
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = "Copy plain text"; }, 1800);
+      } catch {
+        showError("Clipboard copy failed. Select and copy manually from the preview box.");
+      }
+    });
+
+    // 4. Multi-JD Ranker
+    $("compare-btn").addEventListener("click", async () => {
+      clearError();
+      const resumeText = state.extractedResumeText || $("resume-input").value.trim();
+      const file = state.selectedFile || fileInput.files[0];
+      if (!file && resumeText.length < 150) {
+        return showError("Enter or upload your resume in the Analyzer tab first.");
+      }
+
+      const fd = new FormData();
+      fd.append("resume_text", resumeText);
+      if (file) fd.append("resume_file", file);
+      for (const i of [1, 2, 3]) {
+        fd.append(`jd_label_${i}`, $(`cmp-label-${i}`).value.trim() || `Role #${i}`);
+        fd.append(`jd_text_${i}`, $(`cmp-jd-${i}`).value.trim());
+      }
+
+      const btn = $("compare-btn");
+      const defaultHtml = `<span>Rank Job Descriptions</span><kbd>↵</kbd>`;
+      setLoading(btn, true, "Ranking...", defaultHtml);
+      try {
+        const resp = await fetch("/api/compare", { method: "POST", body: fd });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || "Comparison failed.");
+
+        const container = $("compare-results");
+        container.innerHTML = data.rankings.map((r, idx) => `
+          <div class="bento-card mb">
+            <div class="tile-header">
+              <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+                <span class="rank-num ${idx === 0 ? "first" : ""}">#${idx + 1}</span>
+                <strong style="font-size:1.1rem;">${escapeHtml(r.label)}</strong>
+              </div>
+              <span class="band-pill ${bandClass(r.band)}">${escapeHtml(r.final_score)}/100 · ${escapeHtml(r.band)}</span>
+            </div>
+            <div class="tile-meta" style="margin-bottom:0.75rem;">
+              KEYWORDS ${escapeHtml(r.subscores.keyword_match)} · FORMAT ${escapeHtml(r.subscores.format_structure)} · ROLE FIT ${escapeHtml(r.subscores.role_fit)}
+            </div>
+            <p class="verdict-text" style="margin-bottom:0.95rem;">${escapeHtml(r.reasoning)}</p>
+            <div class="chips">
+              ${r.missing_required.length
+                ? r.missing_required.map((k) => `<span class="chip chip-red">${escapeHtml(k)}</span>`).join("")
+                : `<span class="chip chip-green">All required keywords matched</span>`}
+            </div>
+          </div>
+        `).join("");
+        container.classList.remove("hidden");
+        container.scrollIntoView({ behavior: "smooth", block: "start" });
+      } catch (err) {
+        showError(err.message);
+      } finally {
+        setLoading(btn, false, "", defaultHtml);
+      }
+    });
+
+    // 5. Cover Letter
+    $("cover-btn").addEventListener("click", async () => {
+      clearError();
+      const jdText = $("jd-input").value.trim();
+      const resumeText = state.extractedResumeText || $("resume-input").value.trim();
+      if (jdText.length < 100 || resumeText.length < 150) {
+        return showError("Enter both a Job Description and Resume in the Analyzer tab first.");
+      }
+
+      const btn = $("cover-btn");
+      const defaultHtml = `<span>Generate Cover Letter</span><kbd>↵</kbd>`;
+      setLoading(btn, true, "Writing...", defaultHtml);
+      try {
+        const resp = await fetch("/api/cover-letter", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            jd_text: jdText,
+            resume_text: resumeText,
+            extra_facts: $("extra-facts").value.trim()
+          })
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || "Cover letter generation failed.");
+
+        const lines = [];
+        if (data.subject) lines.push(`Subject: ${data.subject}`, "");
+        if (data.salutation) lines.push(data.salutation, "");
+        (data.paragraphs || []).forEach((p) => lines.push(p, ""));
+        if (data.sign_off) lines.push(data.sign_off);
+
+        state.coverLetterText = lines.join("\n").trim();
+        $("cover-output").textContent = state.coverLetterText;
+        $("cover-output").classList.remove("hidden");
+        $("copy-cover-btn").classList.remove("hidden");
+      } catch (err) {
+        showError(err.message);
+      } finally {
+        setLoading(btn, false, "", defaultHtml);
+      }
+    });
+
+    $("copy-cover-btn").addEventListener("click", async () => {
+      if (!state.coverLetterText) return;
+      try {
+        await navigator.clipboard.writeText(state.coverLetterText);
+        const btn = $("copy-cover-btn");
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = "Copy Cover Letter"; }, 1800);
+      } catch {
+        showError("Clipboard copy failed.");
+      }
+    });
+  </script>
+</body>
+</html>
